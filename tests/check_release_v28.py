@@ -56,6 +56,14 @@ def assert_eq(path,ref=PREVIEW):
   if path in EDITORIAL_PILLARS_PUBLIES_2026_11_13 or path in EXTRAS:
     ref=MAIN
   s=text(path); old=original(ref,path)
+  if path=="piliers/garantie-decennale/index.html":
+    # Consolidation factuelle du 7/12 : seule la date de révision du JSON-LD
+    # change. Les autres scripts et métadonnées restent comparés strictement.
+    previous='"dateModified": "2026-11-13"'
+    updated='"dateModified": "2026-12-07"'
+    if updated in s and previous in old:
+      assert s.count(updated)==1 and old.count(previous)==1,(path,"dateModified dupliquee")
+      s=s.replace(updated,previous)
   if path in [name+"/index.html" for name in QCMS]:
     # Nouvel assistant de défilement mutualisé : aucune modification des données
     # ni des moteurs des questionnaires (hormis mode rapide Énergie ci-dessous).
