@@ -104,6 +104,16 @@ def assert_eq(path,ref=PREVIEW):
     )
     assert s.count(direct_start)==1,(path,"demarrage direct absent ou altere")
     s=s.replace(direct_start,"")
+  # Date de modification : seule valeur neutralisee. Si elle change par rapport a main,
+  # elle doit etre egale a la date visible « Mis à jour le … » de la page.
+  def _dm(x): return re.sub(r'"dateModified": "[0-9-]{10}"','"dateModified": "X"',x)
+  if path in EDITORIAL_PILLARS_PUBLIES_2026_11_13:
+    gm=lambda x: re.search(r'"dateModified": "(\d{4})-(\d{2})-(\d{2})"',x)
+    if gm(s) and gm(old) and gm(s).groups()!=gm(old).groups():
+      mois=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre']
+      mm=gm(s);vis=re.search(r'Mis à jour le (\d{1,2}) (\w+) (\d{4})',s)
+      assert vis and (int(mm[3]),mois[int(mm[2])-1],mm[1])==(int(vis[1]),vis[2],vis[3]),(path,"dateModified different de la date visible")
+    s=_dm(s);old=_dm(old)
   for pattern in [r"<script\b[^>]*>[\s\S]*?</script>",r"<h[123]\b[^>]*>[\s\S]*?</h[123]>",
                   r'<link\b[^>]*rel=["\x27]canonical["\x27][^>]*>']:
     assert parts(s,pattern)==parts(old,pattern),(path,"content regression",pattern)
